@@ -21,6 +21,7 @@ Thumbs.db
 
 # Documentation
 docs/
+data/
 
 # Local Scripts & Configs
 check_models.py
