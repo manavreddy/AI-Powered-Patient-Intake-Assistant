@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.env
+.venv
+venv
+
+# Caches & Testing
+.pytest_cache
+.ruff_cache
+
+# Node
+node_modules/
+dist/
+build/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+docs/
+
+# Local Scripts & Configs
+check_models.py
+.python-version
+benchmark.py
+seed_advanced_scenarios.py

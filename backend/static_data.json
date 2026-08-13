@@ -1,0 +1,160 @@
+{
+  "hospitals": [
+    {
+      "id": "hosp_001",
+      "name": "Apollo Hospitals, Jubilee Hills",
+      "address": "Road No. 72, Jubilee Hills",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500033",
+      "phone": "+91-40-2360-7777",
+      "hours": "Open 24 Hours",
+      "type": "multi_specialty"
+    },
+    {
+      "id": "hosp_002",
+      "name": "Fortis Memorial Research Institute",
+      "address": "Sector - 44, Opposite HUDA City Centre",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": "122002",
+      "phone": "+91-124-496-2200",
+      "hours": "Open 24 Hours",
+      "type": "multi_specialty"
+    },
+    {
+      "id": "hosp_003",
+      "name": "Manipal Hospital, Old Airport Road",
+      "address": "98, HAL Old Airport Rd, Kodihalli",
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "pincode": "560017",
+      "phone": "+91-80-2502-4444",
+      "hours": "Mon-Sat 8AM-8PM",
+      "type": "hospital"
+    }
+  ],
+  "doctors": [
+    {
+      "id": "doc_001",
+      "name": "Dr. Priya Sharma",
+      "specialty": "Primary Care",
+      "credentials": "MBBS, MD",
+      "hospital_id": "hosp_001",
+      "languages": "English, Hindi, Telugu"
+    },
+    {
+      "id": "doc_002",
+      "name": "Dr. Rajesh Gupta",
+      "specialty": "General Medicine",
+      "credentials": "MBBS, MD",
+      "hospital_id": "hosp_002",
+      "languages": "English, Hindi"
+    },
+    {
+      "id": "doc_003",
+      "name": "Dr. Ananya Iyer",
+      "specialty": "Cardiology",
+      "credentials": "MBBS, MD, DM",
+      "hospital_id": "hosp_003",
+      "languages": "English, Kannada, Tamil"
+    },
+    {
+      "id": "doc_004",
+      "name": "Dr. Vikram Patel",
+      "specialty": "Psychiatry",
+      "credentials": "MBBS, MD",
+      "hospital_id": "hosp_002",
+      "languages": "English, Hindi, Gujarati"
+    }
+  ],
+  "patients": [
+    {
+      "id": "pat_001",
+      "first_name": "Aarav",
+      "last_name": "Sharma",
+      "dob": "1978-05-12",
+      "gender": "male",
+      "phone": "+91-9876543210",
+      "email": "aarav.sharma@example.com",
+      "address_line1": "Flat 204, Lanco Hills",
+      "address_line2": "Manikonda",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500089",
+      "blood_group": "O+",
+      "emergency_contact_name": "Neha Sharma",
+      "emergency_contact_phone": "+91-9876543211",
+      "emergency_contact_relation": "Wife",
+      "insurance_provider": "Star Health",
+      "insurance_plan": "Family Health Optima",
+      "allergies": "[\"Penicillin\"]",
+      "chronic_conditions": "[\"Type 2 Diabetes\", \"Hypertension\"]",
+      "medical_history_notes": "Patient has a 5-year history of Type 2 Diabetes and Hypertension, generally well-managed."
+    },
+    {
+      "id": "pat_002",
+      "first_name": "Priya",
+      "last_name": "Nair",
+      "dob": "1993-11-20",
+      "gender": "female",
+      "phone": "+91-9123456789",
+      "email": "priya.nair@example.com",
+      "address_line1": "Villa 15, Adarsh Palm Retreat",
+      "address_line2": "Bellandur",
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "pincode": "560103",
+      "blood_group": "B+",
+      "emergency_contact_name": "Arjun Nair",
+      "emergency_contact_phone": "+91-9123456780",
+      "emergency_contact_relation": "Husband",
+      "insurance_provider": "ICICI Lombard",
+      "insurance_plan": "Complete Health Insurance",
+      "allergies": "[\"Dust\"]",
+      "chronic_conditions": "[\"Asthma\"]",
+      "medical_history_notes": "Mild persistent asthma since childhood. Uses inhaler as needed."
+    }
+  ],
+  "patient_medications": [
+    {
+      "id": "med_001",
+      "patient_id": "pat_001",
+      "name": "Metformin",
+      "dosage": "500mg",
+      "frequency": "twice daily",
+      "status": "active",
+      "prescribed_date": "2023-01-15",
+      "pharmacy": "Apollo Pharmacy",
+      "refills_remaining": 3,
+      "last_filled": "2024-07-01",
+      "reason": "Type 2 Diabetes management"
+    },
+    {
+      "id": "med_002",
+      "patient_id": "pat_001",
+      "name": "Telmisartan",
+      "dosage": "40mg",
+      "frequency": "once daily",
+      "status": "active",
+      "prescribed_date": "2023-01-15",
+      "pharmacy": "Apollo Pharmacy",
+      "refills_remaining": 2,
+      "last_filled": "2024-07-01",
+      "reason": "Hypertension management"
+    },
+    {
+      "id": "med_003",
+      "patient_id": "pat_002",
+      "name": "Budesonide/Formoterol Inhaler",
+      "dosage": "200/6 mcg",
+      "frequency": "twice daily",
+      "status": "active",
+      "prescribed_date": "2022-10-10",
+      "pharmacy": "MedPlus",
+      "refills_remaining": 5,
+      "last_filled": "2024-06-15",
+      "reason": "Asthma maintenance"
+    }
+  ]
+}

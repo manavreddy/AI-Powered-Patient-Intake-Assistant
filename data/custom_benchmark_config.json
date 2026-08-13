@@ -1,0 +1,46 @@
+{
+  "max_turns": 10,
+  "strip_thinking_content": true,
+  "aggregation_method": "average",
+  "seed_generator_model": {
+    "model_id": "gpt-oss:120b",
+    "provider": "ollama"
+  },
+  "analyzer_model": {
+    "model_id": "gpt-oss:120b",
+    "provider": "ollama"
+  },
+  "assistant_agent": [
+    {
+      "model": {
+        "model_id": "gpt-oss:120b",
+        "provider": "ollama"
+      },
+      "prompt": "default_prompt",
+      "agent_class": "async_assistant",
+      "label": "Custom FastAPI Agent"
+    }
+  ],
+  "user_agent": [
+    {
+      "model": {
+        "model_id": "gpt-oss:120b",
+        "provider": "ollama"
+      },
+      "prompt": "default_prompt",
+      "agent_class": "default"
+    }
+  ],
+  "evaluator_model": [
+    {
+      "model": {
+        "model_id": "gpt-oss:120b",
+        "provider": "ollama"
+      }
+    }
+  ],
+  "sandbox_model": {
+    "model_id": "gpt-oss:120b",
+    "provider": "ollama"
+  }
+}
