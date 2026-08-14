@@ -24,4 +24,13 @@ dependencies = [
     "sse-starlette>=2.1.2",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "patient-agent-bench",
 ]
+
+[tool.uv.workspace]
+members = [
+    "PatientAgentBench",
+]
+
+[tool.uv.sources]
+patient-agent-bench = { workspace = true }
