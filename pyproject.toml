@@ -25,6 +25,8 @@ dependencies = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "patient-agent-bench",
+    "sqlmodel>=0.0.39",
+    "sqlalchemy>=2.0.52",
 ]
 
 [tool.uv.workspace]

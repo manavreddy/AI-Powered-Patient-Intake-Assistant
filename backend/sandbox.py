@@ -13,12 +13,11 @@ class PersistentHealthcareSandbox(HealthcareSandbox):
     def __init__(self, session_id: str):
         super().__init__()
         self.session_id = session_id
-        # We store custom clinical memory not natively in PAB's sandbox
         self.clinical_memory = {}
         self.patient_id = None
         self.available_slots = []
 
-    async def persist_state(self):
+    async def persist_state(self, conn):
         """Save the sandbox state back to the database."""
         state_dict = {
             "patient_id": self.patient_id,
@@ -27,12 +26,12 @@ class PersistentHealthcareSandbox(HealthcareSandbox):
             "clinical_memory": self.clinical_memory,
             "available_slots": self.available_slots,
         }
-        await db.update_session_sandbox(self.session_id, state_dict)
+        await db.update_session_sandbox(conn, self.session_id, state_dict)
 
     @classmethod
-    async def load_or_create(cls, session_id: str) -> "PersistentHealthcareSandbox":
+    async def load_or_create(cls, conn, session_id: str) -> "PersistentHealthcareSandbox":
         """Load state from DB or create fresh."""
-        session = await db.get_session(session_id)
+        session = await db.get_session(conn, session_id)
         sandbox = cls(session_id)
         
         if not session:
@@ -48,9 +47,5 @@ class PersistentHealthcareSandbox(HealthcareSandbox):
         sandbox.patient_id = state_dict.get("patient_id")
         sandbox.clinical_memory = state_dict.get("clinical_memory", {})
         sandbox.available_slots = state_dict.get("available_slots", [])
-        
-        # Note: In a full production implementation, we would fully hydrate PAB's 
-        # internal dicts (booked_appointments, patient_profile) from state_dict.
-        # For now, we bridge the essential patient_id and clinical_memory.
         
         return sandbox

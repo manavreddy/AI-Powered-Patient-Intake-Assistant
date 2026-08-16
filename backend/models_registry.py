@@ -2,7 +2,7 @@
 Model Registry for Patient Intake Assessment
 
 This registry contains models that have been verified to successfully 
-respond via the Ollama/OpenAI API endpoint without 403 Forbidden errors.
+respond via the Ollama endpoint without 403 Forbidden errors.
 """
 
 MODEL_REGISTRY = {

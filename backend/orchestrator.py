@@ -1,5 +1,7 @@
 import json
 import logging
+import asyncpg
+import datetime
 from collections.abc import AsyncGenerator
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -14,15 +16,11 @@ from backend.tools import create_intake_tools
 logger = logging.getLogger(__name__)
 
 EMERGENCY_KEYWORDS = [
-    # Classic emergencies
     "chest pain", "difficulty breathing", "can't breathe", "severe bleeding", 
     "unconscious", "stroke", "seizure", "heart attack",
-    # Psychiatric/Behavioral
     "suicidal", "self-harm", "overdose", "want to die",
-    # Severe Symptoms
     "coughing up blood", "vomiting blood", "sudden weakness", "face drooping",
     "can't speak", "worst headache of my life", "vision loss",
-    # Severe Trauma
     "deep cut", "bone sticking out", "bad burn", "poisoned"
 ]
 
@@ -34,10 +32,11 @@ def check_emergency(message: str) -> bool:
     msg_lower = message.lower()
     return any(keyword in msg_lower for keyword in EMERGENCY_KEYWORDS)
 
-async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str, None]:
+
+async def chat_stream(conn: asyncpg.Connection, session_id: str, user_message: str) -> AsyncGenerator[str, None]:
     """Handles the chat interaction and streams responses back to the client."""
-    # Load session state
-    session = await db.get_session(session_id)
+
+    session = await db.get_session(conn, session_id)
     if not session:
         yield f"event: error\ndata: {_safe_dumps({'detail': 'Session not found'})}\n\n"
         return
@@ -48,20 +47,19 @@ async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str,
 
     patient_id = session.get('patient_id')
     
-    # Load patient profile if patient_id exists
+
     patient_profile = None
     if patient_id:
-        patient_profile = await db.get_patient_profile(patient_id)
+        patient_profile = await db.get_patient_profile(conn, patient_id)
         
-    # Restore the sandbox context for tools
-    sandbox = await PersistentHealthcareSandbox.load_or_create(session_id)
+
+    sandbox = await PersistentHealthcareSandbox.load_or_create(conn, session_id)
     if patient_profile:
         sandbox.patient_profile = patient_profile
     
-    # Create Tools and Agent
-    tools = create_intake_tools(sandbox)
+
+    tools = create_intake_tools(sandbox, conn)
     
-    import datetime
     model_config = ModelConfig(
         model_id="gpt-oss:120b", 
         provider="ollama", 
@@ -74,7 +72,7 @@ async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str,
         tools=tools
     )
     
-    # Summarize Memory
+
     new_memory = await agent.summarize_memory(sandbox.clinical_memory, [{"role": "user", "content": user_message}])
     sandbox.clinical_memory = new_memory
     
@@ -85,8 +83,8 @@ async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str,
         available_slots=sandbox.available_slots
     )
     
-    # Format messages for LangChain from DB and append new message
-    db_messages = await db.get_messages(session_id)
+
+    db_messages = await db.get_messages(conn, session_id)
     langchain_messages = []
     
     for msg in db_messages:
@@ -102,22 +100,18 @@ async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str,
             # LangGraph handles tool messages internally during the run.
             pass 
             
-    # Add new user message
-    await db.add_message(session_id, "user", user_message)
+
+    await db.add_message(conn, session_id, "user", user_message)
     langchain_messages.append(HumanMessage(content=user_message))
-    
-    # TRUNCATE to sliding window (last 12 messages) to save context window while keeping tool sequences intact
     langchain_messages = langchain_messages[-12:]
     
-    # Intelligent Pruning: Ensure we don't start the window with orphaned ToolMessages
-    # (Though we strip them from DB, this protects against future changes where they might be included)
     while langchain_messages and isinstance(langchain_messages[0], ToolMessage):
         langchain_messages.pop(0)
         
-    # Check Emergency
+
     is_emergency = check_emergency(user_message)
     
-    # Kick off the agent stream
+
     final_content = ""
     agent_tool_calls = []
         
@@ -134,14 +128,16 @@ async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str,
             requires_human=True,
             missing_information=[]
         )
-        await sandbox.persist_state()
-        await db.update_session(session_id, finished=True, emergency=True, summary=summary.dict())
-        await db.add_message(session_id, "assistant", final_content)
+        await sandbox.persist_state(conn)
+        await db.update_session(conn, session_id, finished=True, emergency=True, summary=summary.dict())
+        await db.add_message(conn, session_id, "assistant", final_content)
         
         yield f"event: done\ndata: {_safe_dumps({'session_id': session_id, 'finished': True, 'emergency': True, 'summary': summary.dict()})}\n\n"
         return
 
-    # Stream agent response
+
+    trigger_form = False
+    
     try:
         async for event in react_agent.astream_events(
             {"messages": langchain_messages},
@@ -155,43 +151,48 @@ async def chat_stream(session_id: str, user_message: str) -> AsyncGenerator[str,
                     
             elif event["event"] == "on_tool_start":
                 tool_name = event["name"]
-                
-                # Intercept Registration Trigger
-                if tool_name == "trigger_registration_form":
-                    yield "event: show_registration_form\ndata: {}\n\n"
-                    
                 tool_args = event["data"].get("input", {})
                 agent_tool_calls.append({"name": tool_name, "args": tool_args})
+                
+            elif event["event"] == "on_tool_end":
+                if event["name"] == "trigger_registration_form":
+                    trigger_form = True
+    except asyncpg.exceptions.PostgresError as e:
+        logger.error(f"Database error during stream: {e}", exc_info=True)
+        yield f"event: error\ndata: {_safe_dumps({'detail': 'A database error occurred. Please try again later.'})}\n\n"
+        return
     except Exception as e:
         logger.error(f"Agent stream error: {e}", exc_info=True)
-        yield f"event: error\ndata: {_safe_dumps({'detail': str(e)})}\n\n"
+        yield f"event: error\ndata: {_safe_dumps({'detail': 'An unexpected error occurred while processing your request.'})}\n\n"
         return
 
-    # Save Assistant message
-    await db.add_message(session_id, "assistant", final_content, agent_tool_calls if agent_tool_calls else None)
+    if trigger_form and not sandbox.patient_id:
+        yield "event: show_registration_form\ndata: {}\n\n"
+
+    await db.add_message(conn, session_id, "assistant", final_content, agent_tool_calls if agent_tool_calls else None)
     
-    # Check for summary JSON to mark as finished
+
     finished = False
     summary = None
     
     try:
-        # Simple extraction of JSON from final_content if present
+
         start_idx = final_content.find('{')
         end_idx = final_content.rfind('}')
         if start_idx != -1 and end_idx != -1 and start_idx < end_idx:
             json_str = final_content[start_idx:end_idx+1]
             summary_dict = json.loads(json_str)
-            # Fix common LLM typos
+
             if "chief_compliant" in summary_dict and "chief_complaint" not in summary_dict:
                 summary_dict["chief_complaint"] = summary_dict.pop("chief_compliant")
-            # Validate with pydantic
+
             summary = PatientSummary(**summary_dict).dict()
             finished = True
     except Exception as e:
         logger.error(f"Failed to parse summary JSON: {e}")
         
-    await sandbox.persist_state()
-    await db.update_session(session_id, finished=finished, emergency=False, summary=summary)    
+    await sandbox.persist_state(conn)
+    await db.update_session(conn, session_id, finished=finished, emergency=False, summary=summary)    
     done_data = {
         'session_id': session_id,
         'finished': finished,

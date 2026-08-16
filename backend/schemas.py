@@ -1,24 +1,26 @@
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel
 
+class StrictBaseModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-class SessionCreateRequest(BaseModel):
+class SessionCreateRequest(StrictBaseModel):
     session_id: str
 
-class SessionCreateResponse(BaseModel):
+class SessionCreateResponse(StrictBaseModel):
     session_id: str
     patient_name: str
     condition_hint: str
 
-class ChatMessage(BaseModel):
+class ChatMessage(StrictBaseModel):
     role: str
     content: str
 
-class ChatRequest(BaseModel):
+class ChatRequest(StrictBaseModel):
     session_id: str
     message: str
 
-class RegistrationRequest(BaseModel):
+class RegistrationRequest(StrictBaseModel):
     session_id: str
     first_name: str
     last_name: str
@@ -36,7 +38,7 @@ class RegistrationRequest(BaseModel):
     emergency_contact_phone: str
     emergency_contact_relation: str
 
-class PatientSummary(BaseModel):
+class PatientSummary(StrictBaseModel):
     chief_complaint: str
     symptoms: list[str]
     summary: str
@@ -45,7 +47,7 @@ class PatientSummary(BaseModel):
     requires_human: bool
     missing_information: list[str]
 
-class ChatResponse(BaseModel):
+class ChatResponse(StrictBaseModel):
     session_id: str
     reply: str
     finished: bool = False

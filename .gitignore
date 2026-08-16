@@ -26,5 +26,7 @@ data/
 # Local Scripts & Configs
 check_models.py
 .python-version
+models_registry.py
 benchmark.py
 seed_advanced_scenarios.py
+scenario.py

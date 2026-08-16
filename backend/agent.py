@@ -43,7 +43,6 @@ class AsyncAssistantAgent(BaseAssistantAgent):
         self.tools = tools or []
         self.system_prompt_template = system_prompt or INTAKE_SYSTEM_PROMPT
 
-        # We assume Ollama backend for this specific Async Agent
         base_url = os.getenv("OLLAMA_API_URL", "http://localhost:11434")
         api_key = os.getenv("OLLAMA_API_KEY", "ollama")
         if not base_url.endswith("/v1"):
