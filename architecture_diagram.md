@@ -6,8 +6,9 @@ graph LR
         UI[React UI]
     end
 
-    subgraph 2. API & Routing
+    subgraph 2. API & Services
         Router[API Router]
+        Services[Service Layer]
         Orch[Orchestrator]
         Emerg{Emergency Interceptor}
         SSE[SSE Streamer]
@@ -26,11 +27,14 @@ graph LR
     end
 
     %% Main Request Flow
-    UI -->|1. Patient Input| Router
-    Router --> Orch
-    Orch -->|2. Validate| Emerg
+    UI -->|1. HTTP / SSE| Router
+    Router -->|2a. Business Logic| Services
+    Router -->|2b. Chat Stream| Orch
     
-    Emerg -->|3a. Safe| Agent
+    Services -->|Queries| DB
+    
+    Orch -->|3. Validate| Emerg
+    Emerg -->|4a. Safe| Agent
     
     %% Internal AI Loops (Simplified to single arrows for clean layout)
     Agent -->|Reads/Writes| Memory
@@ -38,14 +42,14 @@ graph LR
     Agent -->|Updates| State
     
     %% External Infrastructure Calls
-    Tools -->|4. Queries| DB
-    State -->|5. Persists| DB
-    Agent -->|6. Prompts| LLM
+    Tools -->|5. Queries| DB
+    State -->|6. Persists| DB
+    Agent -->|7. Prompts| LLM
     
     %% Return Flow
-    LLM -->|7. Streams Tokens| Agent
-    Emerg -->|3b. Critical Override| SSE
-    Agent -->|8. Yields Chunks| Orch
+    LLM -->|8. Streams Tokens| Agent
+    Emerg -->|4b. Critical Override| SSE
+    Agent -->|9. Yields Chunks| Orch
     Orch --> SSE
-    SSE -->|9. Live Update| UI
+    SSE -->|10. Live Update| UI
 ```

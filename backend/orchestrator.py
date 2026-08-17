@@ -93,11 +93,8 @@ async def chat_stream(conn: asyncpg.Connection, session_id: str, user_message: s
         if role == 'user':
             langchain_messages.append(HumanMessage(content=content))
         elif role == 'assistant':
-            # We strip past tool_calls from history to avoid API sequence errors
-            # since we don't save or reconstruct ToolMessages in the DB.
             langchain_messages.append(AIMessage(content=content))
         elif role == 'tool':
-            # LangGraph handles tool messages internally during the run.
             pass 
             
 

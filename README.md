@@ -97,10 +97,13 @@ Safety is paramount. Before the user's input is ever sent to the LLM, it passes 
 - The PostgreSQL database is available and properly migrated.
 - The Ollama model being utilized has a sufficient context window (minimum 8k tokens) to handle ReAct traces.
 
-## 9. Known Limitations
+## 10. Known Limitations
 - **Latency:** The `<thought>` blocks (which strip from the final output) ensure high-quality reasoning but slightly increase the time to first token.
 - **Premature Summarization:** The assistant might occasionally emit a final summary after completing just a single task, which would require the user to start a new conversation to address other issues.
 - **Multilingual Support:** Currently, the system prompt is strictly enforced in English.
+- **Emergency Interceptor Rigidity:** The `check_emergency` safety layer relies on hardcoded keyword matching rather than semantic understanding. Variations of phrases (e.g., "my chest feels tight") rely entirely on the LLM to flag as high-risk.
+- **Model Fallbacks:** Logic for falling back between different local models was kept in the codebase for resiliency, but has not been exhaustively tested.
+- **Entity Extraction (Patient ID):** When using smaller open-source models, the LLM occasionally struggles to implicitly extract the `patient_id`. It often requires the user to explicitly state "My ID is..." to reliably trigger the lookup tool without hallucinating a registration form.
 
 ---
 *Built as a technical assessment submission utilizing the PatientAgentBench framework.*

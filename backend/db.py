@@ -144,7 +144,7 @@ async def find_patient_by_name_dob(conn: asyncpg.Connection, first_name: str, la
     return dict(row) if row else None
 
 async def register_new_patient(conn: asyncpg.Connection, req: RegistrationRequest) -> str:
-    patient_id = f"P{datetime.now().strftime('%Y%m%d%H%M%S')}"
+    patient_id = f"pat{datetime.now().strftime('%Y%m%d%H%M%S')}"
     await conn.execute('''
         INSERT INTO patients (id, first_name, last_name, dob, gender, phone, email, medical_history_notes, address_line1, address_line2, city, state, pincode, emergency_contact_name, emergency_contact_phone, emergency_contact_relation)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)

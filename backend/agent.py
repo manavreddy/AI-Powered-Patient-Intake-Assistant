@@ -86,15 +86,15 @@ class AsyncAssistantAgent(BaseAssistantAgent):
     async def summarize_memory(self, current_memory: dict, new_messages: list) -> dict:
         """Updates the patient's ongoing clinical history based on the latest messages."""
         prompt = f"""You are a clinical memory summarizer.
-Current memory:
-{json.dumps(current_memory, indent=2)}
+        Current memory:
+        {json.dumps(current_memory, indent=2)}
 
-New messages:
-{new_messages}
+        New messages:
+        {new_messages}
 
-Update the current memory with any new clinical facts, symptoms, or context provided in the new messages. 
-Return ONLY a valid JSON object representing the updated memory dictionary. Do not output anything else.
-"""
+        Update the current memory with any new clinical facts, symptoms, or context provided in the new messages. 
+        Return ONLY a valid JSON object representing the updated memory dictionary. Do not output anything else.
+        """
         try:
             response = await self.llm.ainvoke(prompt)
             content = response.content
